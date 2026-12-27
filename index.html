@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>instasavee</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#000;--card:#120a1f;--line:#2e1a4d;--violet:#8b2cf5;--lilac:#c9a2ff;--white:#f6f0ff;--muted:#a797c2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse 90% 520px at 50% 0,#35106b,#000 75%) no-repeat,#000;color:var(--white);font:16px/1.65 "DM Sans",sans-serif;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:auto;padding:20px}
+header b{font:800 .95rem "Unbounded",sans-serif}
+a{color:var(--muted);text-decoration:none;margin-left:20px;font-size:.9rem}a:hover{color:var(--white)}
+main{max-width:720px;margin:auto;padding:0 20px 40px}
+h1{font:800 clamp(2.1rem,10vw,4.6rem)/1.1 "Unbounded",sans-serif;letter-spacing:-.04em;margin:72px 0 12px;color:var(--lilac);text-shadow:0 0 48px #8b2cf5}
+.tag{color:var(--muted);font-size:1.1rem;margin:0 0 36px}
+form{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px #8b2cf544}
+input,button{font:inherit;min-width:0;padding:14px 20px;border-radius:14px;border:1px solid transparent}
+input{background:transparent;color:var(--white)}
+button{background:var(--violet);color:#fff;font-weight:700;cursor:pointer;transition:background .2s}
+button:hover{background:#a04dff}button:disabled{opacity:.5;cursor:wait}
+#paste{background:transparent;border-color:var(--line);color:var(--lilac)}#paste:hover{background:var(--line)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+#status{color:var(--lilac);min-height:1.6em}
+#results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#results button{background:var(--card);border-color:var(--line);padding:20px}#results button:hover{border-color:var(--violet)}
+#caption,#again{grid-column:1/-1}
+#caption{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:var(--card);padding:18px;border-radius:14px;max-height:160px;overflow:auto;margin:0;color:var(--muted)}
+#results #again{background:var(--violet)}
+.info{text-align:left;margin-top:96px;scroll-margin-top:24px}
+h2{font:800 1.3rem "Unbounded",sans-serif;text-align:center;margin:0 0 28px}
+ol{padding:0;list-style:none;counter-reset:n}
+li{counter-increment:n;display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+li::before{content:counter(n);flex:none;width:36px;height:36px;line-height:36px;text-align:center;border-radius:50%;background:var(--violet);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid p,details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0;padding:22px;color:var(--muted)}
+.grid b{display:block;color:var(--white);font-size:1.15rem}
+details{margin-bottom:10px;padding:18px 22px}summary{cursor:pointer;color:var(--white);font-weight:700}
+footer{margin-top:80px;color:var(--muted);font-size:.85rem}
+[hidden]{display:none!important}
+@media(max-width:560px){form{grid-template-columns:1fr 1fr}input{grid-column:1/-1}h1{margin-top:40px}.grid{grid-template-columns:1fr}}
+#tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px}
+#tools button{padding:8px 16px;border-radius:99px;background:var(--card);border-color:var(--line);font-size:.9rem}
+#tools button[aria-pressed=true]{background:var(--violet)}
+#maker{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+#maker input{border-color:var(--line)}#output{white-space:pre-wrap;text-align:left;margin:0;padding:0 8px}
+</style></head><body><header><b>instasavee</b><nav><a href="#steps">How to use</a> <a href="#faq">Questions</a></nav></header>
+<main>
+<h1>instasavee</h1>
+<p class="tag">Save a reel, its sound, cover and caption from one link.</p>
+<div id="tools">
+<button data-tool="all" aria-pressed="true">All in one</button><button data-tool="reel">Reel</button><button data-tool="audio">Audio</button><button data-tool="thumbnail">Thumbnail</button><button data-tool="caption">Caption</button><button data-tool="captions">Caption generator</button><button data-tool="hashtags">Hashtag generator</button>
+</div>
+<div id="maker" hidden>
+<input id="topic" placeholder="What is your reel about? e.g. gym workout" aria-label="Reel topic">
+<button id="make">Generate</button>
+<p id="output"></p><button id="copy" hidden>Copy</button>
+</div>
+<div id="saver">
+<form id="form">
+<input id="url" type="url" required placeholder="Paste reel link here" aria-label="Reel link">
+<button type="button" id="paste">Paste link</button>
+<button id="go">Download</button>
+</form>
+<p id="status" role="status"></p>
+<section id="results" hidden>
+<button data-kind="thumbnail">Download thumbnail</button>
+<button data-kind="reel">Download reel</button>
+<button data-kind="audio">Download audio</button>
+<button data-kind="caption">Download caption</button>
+<p id="caption"></p>
+<button id="again" hidden>Download again</button>
+</section>
+</div>
+<section class="info" id="steps"><h2>How to save a reel</h2>
+<ol><li>Open the reel in Instagram and copy its link.</li><li>Paste the link in the box at the top.</li><li>Choose thumbnail, reel, audio or caption.</li></ol></section>
+<section class="info"><h2>What you can save</h2>
+<div class="grid"><p><b>Reel</b>The video as an MP4.</p><p><b>Audio</b>The sound as an MP3.</p><p><b>Thumbnail</b>The cover image.</p><p><b>Caption</b>The text in a file.</p></div></section>
+<section class="info" id="faq"><h2>Questions</h2>
+<details><summary>Can I save private reels?</summary><p>This site is meant for public reels.</p></details>
+<details><summary>Why did a download fail?</summary><p>The link may be wrong, the reel may be private, or Instagram may be blocking the request. Try again later.</p></details>
+<details><summary>Can I repost what I save?</summary><p>Only your own content, or with the creator's permission.</p></details></section>
+<footer>instasavee is not affiliated with Instagram or Meta.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let link = "";
+async function get(path){
+  const r = await fetch(path + "?url=" + encodeURIComponent(link));
+  if(!r.ok) throw new Error((await r.json().catch(() => ({error:"Run python app.py and open http://localhost:5000."}))).error);
+  return r;
+}
+async function run(button, message, task){
+  button.disabled = true; $("status").textContent = message;
+  try{ await task(); }
+  catch(e){ $("status").textContent = e.message; }
+  button.disabled = false;
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  link = $("url").value.trim();
+  $("results").hidden = $("again").hidden = true;
+  run($("go"), "Finding your reel…", async () => {
+    const d = await (await get("/info")).json();
+    $("caption").textContent = d.caption || "This reel has no caption.";
+    $("results").hidden = false;
+    $("status").textContent = "Ready. Pick what to save.";
+    if(tool !== "all") setTimeout(() => document.querySelector(`[data-kind="${tool}"]`).click());
+  });
+};
+document.querySelectorAll("[data-kind]").forEach(b => b.onclick = () =>
+  run(b, "Preparing " + b.dataset.kind + "…", async () => {
+    const r = await get("/file/" + b.dataset.kind);
+    const name = (r.headers.get("Content-Disposition") || "").match(/filename="?([^";]+)/);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = name ? name[1] : b.dataset.kind;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    $("status").textContent = "Downloaded " + b.dataset.kind + ".";
+    $("again").hidden = false;
+  }));
+$("again").onclick = () => {
+  $("form").reset(); $("results").hidden = true; $("status").textContent = "";
+  scrollTo(0,0); $("url").focus();
+};
+$("paste").onclick = async () => {
+  try{ $("url").value = (await navigator.clipboard.readText()).trim(); $("form").requestSubmit(); }
+  catch{ $("status").textContent = "Paste the link into the box with Ctrl+V."; $("url").focus(); }
+};
+let tool = "all";
+document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
+  tool = b.dataset.tool;
+  document.querySelectorAll("[data-tool]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const making = tool === "captions" || tool === "hashtags";
+  $("maker").hidden = !making; $("saver").hidden = making;
+  $("output").textContent = ""; $("copy").hidden = true;
+});
+$("make").onclick = () => {
+  const t = $("topic").value.trim();
+  if(!t){ $("output").textContent = "Type what your reel is about first."; return; }
+  let out;
+  if(tool === "captions"){
+    out = [`POV: you finally tried ${t} ✨`, `A little ${t} to make your day 💜`, `Save this if you love ${t} 🔖`,
+      `Rate this ${t} from 1 to 10 👇`, `${t}, but make it aesthetic 🌙`].join("\n\n");
+  } else {
+    const words = t.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+    const tags = [words.join(""), ...words, ...words.flatMap(w => [w+"reels", w+"lover", w+"life"]),
+      "reels","reelsinstagram","explore","explorepage","trending","viral"];
+    out = [...new Set(tags.filter(Boolean))].slice(0,20).map(w => "#"+w).join(" ");
+  }
+  $("output").textContent = out; $("copy").hidden = false; $("copy").textContent = "Copy";
+};
+$("copy").onclick = async () => {
+  try{ await navigator.clipboard.writeText($("output").textContent); $("copy").textContent = "Copied"; }
+  catch{ $("copy").textContent = "Select the text to copy it"; }
+};
+</script></body></html>
